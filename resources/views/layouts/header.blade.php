@@ -26,28 +26,25 @@
         <!-- Sidebar -->
         <aside class="w-64 bg-white rounded shadow p-4">
     <h2 class="font-semibold text-lg mb-4 border-b pb-2 text-gray-700">Categories</h2>
+<ul class="space-y-3">
+    @forelse ($categories as $category)
+        <li>
+            <a href="{{ route('category.products', $category->id) }}"
+               class="flex items-center space-x-3 p-2 rounded hover:bg-indigo-50 transition
+               {{ request()->is('category/' . $category->id . '/products') ? 'bg-indigo-100 text-indigo-700 font-semibold' : '' }}">
+                <img
+                    src="{{ $category->image ? asset('storage/' . $category->image) : asset('images/default-category.png') }}"
+                    alt="{{ $category->name }}"
+                    class="w-10 h-10 object-cover rounded"
+                >
+                <span>{{ $category->name }}</span>
+            </a>
+        </li>
+    @empty
+        <li class="text-gray-500 text-sm">No active categories found.</li>
+    @endforelse
+</ul>
 
-    <ul class="space-y-3">
-        @forelse ($categories as $category)
-            <li>
-                <a href="{{ route('category.index', $category->id) }}"
-                   class="flex items-center space-x-3 p-2 rounded hover:bg-indigo-50 transition">
-
-                    {{-- Category Image --}}
-                    <img
-                        src="{{ $category->image ? asset('storage/' . $category->image) : asset('images/default-category.png') }}"
-                        alt="{{ $category->name }}"
-                        class="w-10 h-10 object-cover rounded"
-                    >
-
-                    {{-- Category Name --}}
-                    <span class="text-gray-800 font-medium">{{ $category->name }}</span>
-                </a>
-            </li>
-        @empty
-            <li class="text-gray-500 text-sm">No active categories found.</li>
-        @endforelse
-    </ul>
 </aside>
 
 

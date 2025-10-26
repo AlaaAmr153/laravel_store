@@ -14,7 +14,23 @@ class ProductController extends Controller
     public function index()
     {
         $products = product::with('category')->get();
-        return view('product.index', compact('products'));
+
+        // to show only active category in the sidebar
+        $categories = Category::where('is_active', true)->get();
+
+        return view('product.index', compact('products','categories'));
+    }
+
+    // filtration of product by category
+     public function filterByCategory(Category $category)
+    {
+        $products = Product::with('category')
+            ->where('category_id', $category->id)
+            ->get();
+
+        $categories = Category::where('is_active', true)->get(); // sidebar
+
+        return view('product.index', compact('products', 'categories', 'category'));
     }
 
     /**

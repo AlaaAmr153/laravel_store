@@ -4,7 +4,14 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto py-10 px-4">
-    <h1 class="text-3xl font-bold mb-6 text-gray-800">All Categories</h1>
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">All Categories</h1>
+
+        <a href="{{ route('category.create') }}"
+           class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
+            + Create New Category
+        </a>
+    </div>
 
     @if(session('success'))
         <div class="bg-green-100 text-green-700 p-3 rounded mb-6 shadow">

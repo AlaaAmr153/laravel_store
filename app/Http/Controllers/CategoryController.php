@@ -12,8 +12,8 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::where('is_active',1)->get();
-        return view('layouts.header',compact('categories'));
+        $categories = Category::all();
+        return view('categories.index', compact('categories'));
     }
 
     /**
@@ -21,31 +21,31 @@ class CategoryController extends Controller
      */
     public function create()
     {
-
+        return view('categories.create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-{
-    $validated = $request->validate([
-        'name' => 'required|string|max:255|unique:categories,name',
-        'description' => 'nullable|string',
-        'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-        'is_active' => 'boolean',
-    ]);
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:categories,name',
+            'description' => 'required|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'is_active' => 'boolean',
+        ]);
 
-    if ($request->hasFile('image')) {
-        $file = $request->file('image');
-        $filename = time() . '_' . $file->getClientOriginalName();
-        $validated['image'] = $file->storeAs('category_images', $filename, 'public');
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $validated['image'] = $file->storeAs('category_images', $filename, 'public');
+        }
+
+        Category::create($validated);
+
+        return redirect()->route('category.index')->with('success', 'Category created successfully!');
     }
-
-    Category::create($validated);
-
-    return redirect()->route('category.index')->with('success', 'Category created successfully!');
-}
 
 
     /**
@@ -53,7 +53,7 @@ class CategoryController extends Controller
      */
     public function show(Category $category)
     {
-        return view('product.index',compact('category'));
+        return view('product.index', compact('category'));
     }
 
     /**
@@ -61,22 +61,47 @@ class CategoryController extends Controller
      */
     public function edit(Category $category)
     {
-        //
+        return view('categories.edit', compact('category'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Category $category)
-    {
-        //
+   public function update(Request $request, Category $category)
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'description' => 'required|string',
+        'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        'is_active' => 'boolean',
+    ]);
+
+    if ($request->hasFile('image')) {
+        // Delete old image if exists
+        if ($category->image && \Storage::disk('public')->exists($category->image)) {
+            \Storage::disk('public')->delete($category->image);
+        }
+
+        $file = $request->file('image');
+        $filename = time() . '_' . $file->getClientOriginalName();
+        $validated['image'] = $file->storeAs('category_images', $filename, 'public');
     }
+
+    $category->update($validated);
+
+    return redirect()->route('category.index')->with('success', 'Category updated successfully!');
+}
+
+
+
+
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(Category $category)
     {
-        //
+        $category->delete();
+        return redirect()->back()->with('success', 'Category deleted successfully!');
     }
 }
